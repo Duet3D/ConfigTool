@@ -136,7 +136,7 @@ export class ConfigToolModel extends ModelObject {
 		for (const item of this.ports) {
 			if (item.equals(port)) {
 				item.function = fn;
-				item.frequency = frequency ?? ((fn === ConfigPortFunction.fan || ConfigPortFunction.heater) ? 250 : 500);
+				item.frequency = frequency ?? ((fn === ConfigPortFunction.fan || fn === ConfigPortFunction.heater) ? 250 : 500);
 				item.index = index;
 				item.inverted = port.includes("!");
 				item.pullUp = port.includes("^");

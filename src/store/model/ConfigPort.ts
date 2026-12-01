@@ -71,7 +71,7 @@ export class ConfigPort extends ModelObject {
 	 * @param value New CAN address
 	 */
 	setCanBoard(value: number) {
-		const regex = new RegExp(`(^[!^]*)(${this.canBoard})\.`), replaceWith = `$1${value.toString()}.`;
+		const regex = new RegExp(`(^[!^*]*)(${this.canBoard})\.`), replaceWith = `$1${value.toString()}.`;
 		this.ports = this.ports.map(port => port.replace(regex, replaceWith));
 		this.rawPorts = this.rawPorts.map(rawPort => rawPort.replace(regex, replaceWith));
 		this.canBoard = value;
@@ -256,12 +256,12 @@ export class ConfigPort extends ModelObject {
 }
 
 /**
- * Strip default modifiers from a given port (aka '!', '^')
+ * Strip default modifiers from a given port (aka '!', '^', '*')
  * @param value Port to strip
  * @returns Stripped port
  */
 export function stripPort(value: string) {
-	return value.replace(/^[!^]+/, "");
+	return value.replace(/^[!^*]+/, "");
 }
 
 /**
