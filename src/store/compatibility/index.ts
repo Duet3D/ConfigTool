@@ -6,6 +6,7 @@ import {
     CoreKinematics,
     DeltaKinematics,
     DirectDisplay,
+    DirectDisplayEncoder,
     DriverId,
     Endstop,
     EndstopType,
@@ -385,8 +386,7 @@ export function convertLegacyPreset(input: LegacyPreset): ConfigModel {
 	// Direct-Connect Display
 	const mainboard = model.mainBoard!;
 	if (mainboard.supportsDirectDisplay && input.display.type !== 0) {
-		mainboard.directDisplay = new DirectDisplay();
-		mainboard.directDisplay.encoder!.pulsesPerClick = input.display.encoder_steps;
+		mainboard.directDisplay = initObject(DirectDisplay, { encoder: initObject(DirectDisplayEncoder, { pulsesPerClick: input.display.encoder_steps }) });
 	}
 	for (const legacyDisplayMenu of input.display.menus) {
 		model.configTool.displayFiles.menus.set(legacyDisplayMenu.name, legacyDisplayMenu.value);

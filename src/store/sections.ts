@@ -130,7 +130,7 @@ export function getSectionTemplates(section?: ConfigSectionType) {
             }
             break;
         case ConfigSectionType.LedStrips:
-            if (store.data.ledStrips.length > 0) {
+            if (store.data.ledStrips.some(strip => strip !== null)) {
                 result.push({ template: "config/ledStrips", data: null });
             }
             break;

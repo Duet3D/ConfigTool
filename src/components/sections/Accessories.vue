@@ -153,7 +153,7 @@ const BaudRates: Array<SelectOption> = [
 </script>
 					 
 <script setup lang="ts">
-import { Board, DirectDisplay, DirectDisplayController, DirectDisplayScreenST7567, LedStrip, LedStripType, initObject } from "@duet3d/objectmodel";
+import { Board, DirectDisplay, DirectDisplayController, DirectDisplayEncoder, DirectDisplayScreenST7567, LedStrip, LedStripType, initObject } from "@duet3d/objectmodel";
 import { computed } from "vue";
 
 import ConfigSection from "@/components/ConfigSection.vue";
@@ -168,7 +168,7 @@ const store = useStore();
 // Direct Display
 const configureDirectDisplay = computed({
 	get() { return !!store.data.mainBoard?.supportsDirectDisplay && (store.data.mainBoard.directDisplay !== null); },
-	set(value) { store.data.mainBoard!.directDisplay = value ? new DirectDisplay() : null; }
+	set(value) { store.data.mainBoard!.directDisplay = value ? initObject(DirectDisplay, { encoder: new DirectDisplayEncoder() }) : null; }
 });
 
 const directDisplayController = computed({
@@ -184,18 +184,17 @@ const directDisplayController = computed({
 				(store.data.limits.ledStrips ?? 0) > 0)
 			{
 				const portInstance = store.data.configTool.assignPort(boardDefinition.displayDotstarPort, ConfigPortFunction.ledStrip, 0);
+				const dotStar = {
+					board: portInstance.canBoard ?? 0,
+					pin: portInstance.rawPorts[0],
+					type: LedStripType.DotStar
+				};
 				if (store.data.ledStrips.length === 0) {
-					store.data.ledStrips.push(initObject(LedStrip, {
-						board: portInstance.canBoard ?? 0,
-						pin: portInstance.rawPorts[0],
-						type: LedStripType.DotStar
-					}));
+					store.data.ledStrips.push(initObject(LedStrip, dotStar));
+				} else if (store.data.ledStrips[0] === null) {
+					store.data.ledStrips.splice(0, 1, initObject(LedStrip, dotStar));
 				} else {
-					store.data.ledStrips[0].update({
-						board: portInstance.canBoard ?? 0,
-						pin: portInstance.rawPorts[0],
-						type: LedStripType.DotStar
-					});
+					store.data.ledStrips[0].update(dotStar);
 				}
 			}
 		}
